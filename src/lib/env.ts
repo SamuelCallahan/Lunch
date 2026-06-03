@@ -4,7 +4,8 @@ declare const process: {
 
 export const env = {
   supabaseUrl: process.env?.EXPO_PUBLIC_SUPABASE_URL ?? '',
-  supabaseAnonKey: process.env?.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  supabasePublishableKey:
+    process.env?.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env?.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
 };
 
-export const isSupabaseConfigured = Boolean(env.supabaseUrl && env.supabaseAnonKey);
+export const isSupabaseConfigured = Boolean(env.supabaseUrl && env.supabasePublishableKey);

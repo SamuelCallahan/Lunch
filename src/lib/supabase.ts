@@ -6,7 +6,7 @@ import { createClient } from '@supabase/supabase-js';
 import { env, isSupabaseConfigured } from './env';
 
 export const supabase = isSupabaseConfigured
-  ? createClient(env.supabaseUrl, env.supabaseAnonKey, {
+  ? createClient(env.supabaseUrl, env.supabasePublishableKey, {
       auth: {
         storage: AsyncStorage,
         autoRefreshToken: true,

@@ -2,11 +2,13 @@
 
 Lunch is a private family app for deciding what to eat, remembering lunches that worked, saving new lunch ideas, and building a shared grocery list.
 
+This project is pinned to Expo SDK 54 so it can run in the normal App Store version of Expo Go on family iPhones and iPads. Newer Expo SDKs can be used later with TestFlight, EAS Go, or a custom development build.
+
 ## Run Locally
 
 ```sh
 npm install
-npm run start
+npx expo start --host lan --clear
 ```
 
 Scan the Expo QR code with Expo Go on an iPhone or iPad. Without Supabase keys, the app runs in demo mode and saves data locally on the device.
@@ -20,7 +22,7 @@ Scan the Expo QR code with Expo Go on an iPhone or iPad. Without Supabase keys, 
 
 ```sh
 EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-or-anon-key
 ```
 
 5. Restart Expo.

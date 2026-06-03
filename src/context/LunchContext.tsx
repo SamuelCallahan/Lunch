@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImageManipulator from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import * as Linking from 'expo-linking';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 import { AppData, GroceryItem, Lunch, MealIdea, Profile, Rating } from '../types';
@@ -194,8 +195,26 @@ export function LunchProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
+    const handleAuthUrl = async (url: string) => {
+      if (!supabase || !url.includes('auth-callback')) {
+        return;
+      }
+
+      const parsed = Linking.parse(url);
+      const code = typeof parsed.queryParams?.code === 'string' ? parsed.queryParams.code : null;
+
+      if (code) {
+        await supabase.auth.exchangeCodeForSession(code);
+      }
+    };
+
     const boot = async () => {
       try {
+        const initialUrl = await Linking.getInitialURL();
+        if (initialUrl) {
+          await handleAuthUrl(initialUrl);
+        }
+
         if (supabase) {
           const { data: sessionData } = await supabase.auth.getSession();
           const sessionUser = sessionData.session?.user;
@@ -211,7 +230,11 @@ export function LunchProvider({ children }: { children: React.ReactNode }) {
                 };
             if (mounted) {
               setUser(profile);
-              await loadCloud(profile);
+              try {
+                await loadCloud(profile);
+              } catch {
+                setData({ profiles: [profile], lunches: [], mealIdeas: [], groceryItems: [] });
+              }
             }
           }
         } else {
@@ -239,12 +262,21 @@ export function LunchProvider({ children }: { children: React.ReactNode }) {
         role: 'family',
       };
       setUser(nextProfile);
-      await loadCloud(nextProfile);
+      try {
+        await loadCloud(nextProfile);
+      } catch {
+        setData({ profiles: [nextProfile], lunches: [], mealIdeas: [], groceryItems: [] });
+      }
+    });
+
+    const linkSubscription = Linking.addEventListener('url', ({ url }) => {
+      handleAuthUrl(url);
     });
 
     return () => {
       mounted = false;
       subscription?.data.subscription.unsubscribe();
+      linkSubscription.remove();
     };
   }, [loadCloud, refresh]);
 
@@ -282,7 +314,7 @@ export function LunchProvider({ children }: { children: React.ReactNode }) {
 
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: 'lunch://auth-callback' },
+      options: { emailRedirectTo: Linking.createURL('/auth-callback') },
     });
 
     if (error) {
